@@ -20,7 +20,7 @@ button:hover,button:focus-visible{background:#483257}button:active{transform:tra
 #tip{margin-right:auto;text-shadow:1px 2px #120e22;color:#e2daef;font-size:13px}
 kbd{border:1px solid #897597;background:#332747;border-radius:4px;padding:3px 5px}
 #overlay{position:absolute;inset:0;background:#120d24b8;display:grid;place-items:center;z-index:2}
-article{padding:clamp(14px,3vw,32px);max-width:94%}h2{margin:0;color:#ffcd76;letter-spacing:.08em;font-size:clamp(19px,4vw,34px)}p{line-height:1.7}article button{display:inline-flex;margin:4px}
+article{position:relative;z-index:2;padding:clamp(14px,3vw,32px);max-width:94%}h2{margin:0;color:#ffcd76;letter-spacing:.08em;font-size:clamp(19px,4vw,34px)}p{line-height:1.7}article button{display:inline-flex;margin:4px}
 #go{background:#ffac56;color:#211732;box-shadow:0 4px #be573a}
 [hidden]{display:none!important}#pad{display:none}
 @media(max-width:760px),(pointer:coarse){
@@ -86,14 +86,47 @@ main{width:min(94vw,145svh);display:grid;grid-template-columns:28% 69%;gap:3%}
 nav button{font-size:11px;padding:5px;min-height:30px}h1{width:100%}
 }
 @media(prefers-reduced-motion:reduce){#sparks{display:none}}
+#routes #castle{background:linear-gradient(115deg,#702442,#b33843);box-shadow:0 0 0 3px #170f24,0 5px 0 3px #170f24,inset 0 0 0 2px #fb8263;color:#fff4c2}
+#castle img{width:32px;filter:drop-shadow(1px 2px #310e27)}
+#castle em{font:900 10px monospace;letter-spacing:.1em;color:#ffdfa0;margin-left:auto}
+#routes #castle:after{margin-left:4px}
+#routes #castle:hover{filter:brightness(1.22)}
+#fort{background:linear-gradient(#571e3a,#21192f 55%);border:3px solid #ff8863;border-radius:10px;width:min(90vw,420px);color:#fff3d4;text-align:center;padding:22px;box-shadow:0 0 0 5px #110c1c}
+#fort::backdrop{background:#110b20da}
+#fort>img{width:68px;filter:drop-shadow(0 4px #2c0d24)}
+#fort h2{font-size:24px}#fort p{font-size:13px}
+#fort button{margin:12px auto 0;width:100%;font-size:14px}
+#fort b{color:#ff876f}#fort span{margin-left:auto;color:#ffd25d}
+#fort #skin{font-size:12px;color:#a7f8ff}
+button:disabled{opacity:.65;cursor:default}
+#status{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:10px 4px 0}
+#life{font:22px monospace;color:#ff6b78;letter-spacing:3px}
+#power{background:#164674;color:#bdfbff;min-width:88px}
+.dungeon #tip kbd{display:none}.dungeon #tip{font-size:0}.dungeon #tip:after{content:"Space で氷結";font-size:14px}
+.dungeon section{background:#311c32;box-shadow:0 0 0 4px #160f22,0 5px 0 4px #130f25,inset 0 0 0 2px #cc6655}
+@media(max-width:800px),(pointer:coarse) and (orientation:portrait){
+#routes #castle{grid-column:1/-1;justify-content:center}
+#routes #castle:after{display:none}#castle em{margin:0}#routes #castle img{width:26px}
+#status{font-size:11px}#life{font-size:18px}
+}
+@media(max-height:540px) and (orientation:landscape){
+#castle em{display:none}#routes #castle img{width:20px}.dungeon main{width:min(94vw,122svh)}
+}
+@media(max-height:720px) and (orientation:portrait){
+aside{gap:7px}h1{width:61%}#routes{gap:9px;margin-bottom:12px}#pad{margin-top:14px}#pad button{height:40px}
+}
 </style>
 <img id="sky" alt="">
 <div id="sparks"></div>
 <dialog id="menu"><h2>ステージ選択</h2><p>ステージを選ぶと最初からスタート</p><div id="list"></div><button id="close">戻る</button></dialog>
+<dialog id="fort"><img data-icon="wyrm" alt=""><h2>竜の城</h2>
+<p>宝石を3個集めて、右下の星へ！<br>赤枠は竜の進路予測。接触すると ♥ −1<br>氷結で6歩の間すり抜け可能。宝石で再充填。</p>
+<button id="floor1"></button><button id="floor2"></button><button id="floor3"></button>
+<button id="skin"></button><button id="back">戻る</button></dialog>
 <main><aside>
 <h1><img id="logo" alt="MAZE RUNNER"></h1>
 <div id="card"><img id="vista" alt=""><div id="caption"><small id="area"></small><strong id="place"></strong><div id="mission"></div></div></div>
-<div id="routes"><button id="map"><img data-icon="fox" alt=""><span></span></button><button id="daily"><img data-icon="star" alt=""><span></span></button></div>
+<div id="routes"><button id="map"><img data-icon="fox" alt=""><span></span></button><button id="daily"><img data-icon="star" alt=""><span></span></button><button id="castle"><img data-icon="wyrm" alt=""><span>竜の城</span><em>BOSS RUSH</em></button></div>
 </aside><div id="game">
 <section>
 <header>
@@ -103,10 +136,11 @@ nav button{font-size:11px;padding:5px;min-height:30px}h1{width:100%}
 <div class="stat"><img data-icon="gem" alt=""><div><small>GEMS</small><span id="count"></span></div></div>
 </header>
 <canvas aria-label="左上のキツネを右下の星へ。矢印キー、WASD、スワイプで移動"></canvas>
+<div id="status" hidden><span id="life"></span><span id="msg"></span></div>
 <div id="overlay" hidden><article><h2></h2><p></p><button id="go"></button><button id="retry">再挑戦</button></article></div>
 </section>
 <nav><span id="tip"><kbd>↑↓←→</kbd> / <kbd>WASD</kbd> 移動</span>
-<button id="ghost" title="自己ベストの走りを再生" hidden></button><button id="hint" title="H"><img data-icon="bulb" alt="">ヒント</button>
+<button id="power" hidden title="Space で氷結"></button><button id="ghost" title="自己ベストの走りを再生" hidden></button><button id="hint" title="H"><img data-icon="bulb" alt="">ヒント</button>
 <button id="reset" title="新しい迷路 (R)" aria-label="新しい迷路">↻</button>
 <button id="pause" aria-label="一時停止" title="P">Ⅱ</button>
 <button id="sound" aria-label="効果音" title="M"><img data-icon="sound" alt=""></button>
@@ -131,6 +165,115 @@ function save(k,value){try{localStorage.setItem(k,JSON.stringify(value))}catch{}
 function today(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 const two=n=>String(n).padStart(2,'0')
 let journey='story',region=0,stage=read('mr-stage',1),date,run,ghost,gi,previous,moved,ghostOn=read('mr-ghost',true),steps,preMenu
+const inCastle=()=>journey==='castle'
+let dragon,life,ice,cooldown,immune,dragonFrom,dragonTime,flash,notice,noticeEnd
+let silver=read('mr-silver',false)
+const floorNames=['火竜の門','灼熱の回廊','紅蓮の玉座']
+const rank=n=>read('mr-medal-'+n,0)
+function chooseCastle(){
+ preMenu=mode;held=-1;mode='map'
+ for(let i=1;i<=3;i++){
+ const b=$('#floor'+i),r=rank(i)
+ b.innerHTML='<b>0'+i+'</b>'+floorNames[i-1]+'<span>'+(r?'★'.repeat(r)+'☆'.repeat(3-r):'挑戦 →')+'</span>'
+ b.onclick=()=>{$('#fort').close();enterCastle(i)}
+ }
+ $('#skin').disabled=!rank(3)
+ $('#skin').textContent=!rank(3)?'最上階クリアで銀ギツネ解放':silver?'毛色を戻す':'銀ギツネに変身'
+ $('#fort').showModal()
+}
+$('#fort').onclose=()=>{if(mode==='map')mode=preMenu}
+$('#skin').onclick=()=>{silver=!silver;save('mr-silver',silver);vista();$('#skin').textContent=silver?'毛色を戻す':'銀ギツネに変身';beep(740)}
+$('#back').onclick=()=>$('#fort').close()
+$('#castle').onclick=chooseCastle
+function enterCastle(n){
+ journey='castle';level=n;seed=63200+n*121;init()
+}
+function castleSetup(random){
+ // Cross passages give the runner ways to circle the dragon.
+ for(let p=0;p<N;p++)for(let i of [1,2]){
+ let n=next(p,i)
+ if(n>=N||n%cols===0&&i===1||!grid[p][i])continue
+ if(random()<.25){grid[p][i]=grid[n][(i+2)%4]=false}}
+ gems=new Set([cols-2,cols*(rows-2)+1,cols*Math.floor(rows/2)+Math.floor(cols/2)])
+ life=3;ice=cooldown=immune=0;flash=-500;noticeEnd=0
+ dragon=dragonFrom=N-3;dragonTime=-200
+}
+function report(msg){notice=msg;noticeEnd=clock+1500}
+function castleUI(){
+ const active=inCastle()
+ document.body.classList.toggle('dungeon',active)
+ $('#power').hidden=!active;$('#hint').hidden=active;$('#ghost').hidden=active||!ghost.length
+ $('#reset').hidden=active;$('#status').hidden=!active
+ $('#castle span').textContent=active?'階層を選択':'竜の城'
+ if(!active)return
+ $('#area').textContent='DRAGON CASTLE · '+two(level)
+ $('#place').textContent=floorNames[level-1]
+ $('#map span').textContent='ステージ選択'
+ $('#level').textContent=level+'F'
+ $('#mission').textContent='竜は'+['2歩に1回','3歩に2回','毎歩'][level-1]+'動く。宝石で氷結を再充填！'
+ $('#daily span').textContent='冒険に戻る'
+}
+function freeze(){
+ if(!inCastle()||!['play','ready'].includes(mode)||cooldown||ice)return
+ ice=6;cooldown=16;particles(dragon,'#7afdff',38);beep(1100,.3);report('竜を6歩ぶん凍結！')
+}
+$('#power').onclick=freeze
+function dragonActs(step){return level===3||step%(level===1?2:3)!==1}
+function monsterTurn(){
+ let contact=pos===dragon
+ if(cooldown)cooldown--
+ let protectedTurn=immune>0
+ if(immune)immune--
+ if(ice)ice--
+ else{
+ if(!contact&&dragonActs(steps)){
+ dragonFrom=dragon;dragonTime=clock;dragon=path(dragon,pos)[0]
+ }
+ if((contact||pos===dragon)&&!protectedTurn){
+ life--;immune=5;flash=clock;beep(72,.36);particles(pos,'#ff5b45',36)
+ dragonFrom=dragon=path(pos,0).length>path(pos,N-1).length?0:N-1
+ report('被弾！ 5歩ぶん無敵')
+ if(!life){
+ mode='lost';overlay('TRY AGAIN','火竜に捕まった！<br>氷結中は竜をすり抜けられます。','もう一度')
+ $('#retry').textContent='階層を選択';return false
+ }}}
+ if(gems.has(pos)){cooldown=0;report(gems.size===1?'封印解除！ 右下の星へ':'宝石を入手！ 氷結を再充填')}
+ if(pos===N-1&&gems.size)report('あと'+gems.size+'個の宝石で開門')
+ return true
+}
+function castleDraw(bob){
+ const alert=clock<noticeEnd
+ $('#life').textContent='♥'.repeat(life)+'♡'.repeat(3-life)
+ $('#msg').textContent=alert?notice:immune?'無敵 '+immune+'歩':ice?'凍結中 '+ice+'歩':gems.size?'宝石を3個集めて門を開こう':'右下の星へ！'
+ $('#power').textContent=ice?'氷結 '+ice+'歩':cooldown?'あと'+cooldown+'歩':'❄ 氷結'
+ $('#power').disabled=!!(ice||cooldown||!['play','ready'].includes(mode))
+ if(gems.size){glow(N-1,24,'#ff9938aa');pixel(ctx,'lock',X(N-1),Y(N-1),2)}
+ if(!ice&&dragon!==pos&&dragonActs(steps+1)&&!immune){
+ let p=path(dragon,pos)[0]
+ ctx.strokeStyle='#ff6464';ctx.lineWidth=2;ctx.strokeRect(X(p)-13,Y(p)-13,26,26)
+ }
+ let t=Math.min(1,(clock-dragonTime)/95),x=X(dragonFrom)+(X(dragon)-X(dragonFrom))*t,y=Y(dragonFrom)+(Y(dragon)-Y(dragonFrom))*t
+ glow(dragon,28,ice?'#66eaffaa':'#ff3922cd')
+ pixel(ctx,'wyrm',x,y+bob,2,X(pos)>X(dragon))
+ if(ice){rect(ctx,x-14,y-14,28,28,'#59eaff99');ctx.strokeStyle='#95ffff';ctx.strokeRect(x-14,y-14,28,28)}
+ if(immune){ctx.strokeStyle='#ffdd8b';ctx.strokeRect(X(pos)-13,Y(pos)-13,26,26)}
+ if(clock-flash<180)rect(ctx,0,0,canvas.width,canvas.height,'#ff180941')
+}
+function castleWin(){
+ const earned=Math.max(life,rank(level))
+ save('mr-medal-'+level,earned)
+ overlay(level===3?'CASTLE CLEAR!':'FLOOR CLEAR!','<b style="color:#ffd566;font-size:21px">'+'★'.repeat(life)+'☆'.repeat(3-life)+'</b><br>'+format(elapsed)+'　'+steps+'歩<br>'+(level===3?'銀ギツネ解放！ 階層選択で変身':'残りのハートが星になります'),level===3?'階層を選択':'次の階へ →')
+}
+function towers(c,w,h){
+ for(let i=0;i<8;i++){
+ let x=Math.floor(w*i/7),top=h*(.32+.19*Math.abs(Math.sin(i*4))),a=Math.ceil(h*.052)
+ rect(c,x-a,top,2*a,h,'#28132c')
+ for(let k=0;k<a*2;k++)rect(c,x-k/2,top-a*2+k,k+1,2,'#21102a')
+ for(let j=0;j<4;j++)rect(c,x-1,top+6+j*12,3,6,'#ff7537')
+ rect(c,x,top-a*2-8,1,9,'#24112a');rect(c,x+1,top-a*2-8,8,4,'#ec3944')
+ }
+}
+
 const storySeed=n=>n===1?732:732+n*913
 function startStage(n){
  journey='story';stage=level=n;seed=storySeed(n);save('mr-stage',n);init()
@@ -156,7 +299,7 @@ function openMap(){
 $('#menu').onclose=()=>{if(mode==='map')mode=preMenu}
 $('#close').onclick=()=>$('#menu').close()
 $('#map').onclick=openMap
-$('#daily').onclick=()=>journey==='daily'?startStage(stage):daily()
+$('#daily').onclick=()=>journey==='daily'||inCastle()?startStage(stage):daily()
 $('#ghost').onclick=()=>{ghostOn=!ghostOn;save('mr-ghost',ghostOn);ghostLabel()}
 function ghostLabel(){
  $('#ghost').hidden=!ghost.length
@@ -165,7 +308,7 @@ function ghostLabel(){
 }
 function vista(){
  const c=surface(140,80),r=rng(122),g=c.createLinearGradient(0,0,0,75)
- themes[region].forEach((v,i)=>g.addColorStop(i/5,v));rect(c,0,0,140,80,g)
+ ;(inCastle()?['#180d29','#621739','#c83933','#ff7540','#ffbe50','#56182d']:themes[region]).forEach((v,i)=>g.addColorStop(i/5,v));rect(c,0,0,140,80,g)
  for(let i=0;i<48;i++)rect(c,r()*140,r()*33,1,1,'#ffebce')
  for(let y=-12;y<=12;y++){let a=Math.round(Math.sqrt(144-y*y));rect(c,101-a,29+y,2*a,1,'#fff5be')}
  for(let j=0;j<3;j++)for(let x=0;x<140;x++){
@@ -177,7 +320,10 @@ function vista(){
  for(let x=0;x<140;x+=2){
  let y=65+Math.round(Math.sin(x*.11)*2)
  rect(c,x,y,2,18,'#19162f');rect(c,x,y,2,3+r()*4|0,wallsByRegion[region][1]);rect(c,x,y-r()*3,2,4,wallsByRegion[region][3])}
- pixel(c,'fox',62,48,3);pixel(c,'gem',94,48,1)
+ if(inCastle()){
+ towers(c,140,80);rect(c,0,66,140,14,'#180e22')
+ pixel(c,'wyrm',89,42,3);pixel(c,'fox',40,54,2)
+ }else{pixel(c,'fox',62,48,3);pixel(c,'gem',94,48,1)}
  $('#vista').src=c.canvas.toDataURL()
 }
 function updatePanel(){
@@ -200,7 +346,7 @@ for(let i=0;i<52;i++){
 function landscape(){
  const w=Math.round(340*innerWidth/innerHeight),c=surface(w,340),r=rng(88)
  let g=c.createLinearGradient(0,0,0,260)
- ;themes[region].forEach((v,i)=>g.addColorStop(i/5,v))
+ ;(inCastle()?['#180d29','#621739','#c83933','#ff7540','#ffbe50','#56182d']:themes[region]).forEach((v,i)=>g.addColorStop(i/5,v))
  rect(c,0,0,w,340,g)
  for(let i=0;i<w*.35;i++){
  let x=r()*w,y=r()*105;rect(c,x,y,1,1,'#ffe5ba')
@@ -223,6 +369,7 @@ function landscape(){
  if(l>0&&r()<.25)pine(x,y+6,(6+13*r())*l,col)}}
  for(let i=0;i<12;i++)pine(i%2?w-r()*w*.12:r()*w*.12,350,110+r()*130,'#14132b')
  for(let i=0;i<w/7;i++)rect(c,r()*w,220+r()*120,1,1,'#ffca76')
+ if(inCastle())towers(c,w,340)
  $('#sky').src=c.canvas.toDataURL()
 }
 landscape();addEventListener('resize',landscape)
@@ -244,6 +391,9 @@ function title(){
 }
 title()
 const sprites={
+wyrm:['..y........y..','..yo......oy..','..orryyyyrro..','r.rrrrrrrrrr.r','rrrorrrrrrorrr','brrbwwrrwwbrrb','brrbybrrbybrrb','.drrrrrrrrrrd.','..droooooord..','..drbobobord..','...rwwrrwwr...','...ddrrrrdd...','..ryyddddyyr..','..............'],
+lock:['...yyy...','..y...y..','..y...y..','.yyyyyyy.','.yyybyyy.','.yybbbyy.','.yyybyyy.','.ooooooo.','.........'],
+
 fox:['..o......o..','..oo....oo..','..owo..owo..','..oooooooo..','.oooooooooo.','.oobooooboo.','.oobowooboo.','..wwwbbwww..','w..wwwwww...','wo.ooooow...','.ooooooow...','..obbooobb..'],
 gem:['...ttt...','..twwct..','.twwccct.','twwccccbt','tccccbbbt','.tcbbbbt.','..tcbbt..','...tbt...','....t....'],
 flag:['ww.......','wwoooo...','wwoyyyooo','wwooooooo','ww...oooo','ww.......','ww.......','ww.......','ww.......'],
@@ -253,7 +403,7 @@ star:['.....y.....','....yyy....','....ywy....','yyyywwwyyyy','.yyyyyyyyy.','..y
 bulb:['...yyy...','..ywwwy..','.yywyyyy.','.yyyyyyy.','..yyyyy..','...yyy...','.........','...www...','....w....'],
 sound:['....w....','...ww..w.','..www...w','wwwww.w.w','wwwww.w.w','wwwww.w.w','..www...w','...ww..w.','....w....']}
 function pixel(c,name,x,y,s,flip=false){
- let rows=sprites[name],colors={o:'#ff762d',w:'#fff8dc',b:name==='gem'?'#0589b9':'#29142a',y:'#ffcf38',t:'#91fff9',c:'#14e4ee'}
+ let rows=sprites[name],colors={r:'#ff3e42',d:'#931337',o:name==='fox'&&silver?'#accbf9':'#ff762d',w:'#fff8dc',b:name==='gem'?'#0589b9':'#29142a',y:'#ffcf38',t:'#91fff9',c:'#14e4ee'}
  rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(colors[v])rect(c,x+((flip?row.length-1-i:i)-row.length/2)*s,y+(j-rows.length/2)*s,s,s,colors[v])}))}
 for(let img of document.querySelectorAll('[data-icon]')){let size=sprites[img.dataset.icon][0].length,c=surface(size,size);pixel(c,img.dataset.icon,size/2,size/2,1);img.src=c.canvas.toDataURL()}
 const shade=surface(24,24)
@@ -296,18 +446,20 @@ function init(){
  grid[p][i]=grid[n][(i+2)%4]=false;carve(n)
  }}
  carve(0)
+ if(inCastle())castleSetup(random)
+ else{
  let route=path(0,N-1)
  gems=new Set([route[Math.floor(route.length*.3)],route[Math.floor(route.length*.7)]])
  let options=grid.map((_,p)=>p).filter(p=>!route.includes(p)&&p>2&&!path(0,p).includes(N-1))
  let last=options.sort((a,b)=>distance(b)-distance(a))[0]??route[Math.floor(route.length*.5)]
  function distance(p){return Math.min(...[0,...gems,N-1].map(g=>Math.hypot(X(p)-X(g),Y(p)-Y(g))))}
- gems.add(last)
+ gems.add(last)}
  pos=0;trail=[0];elapsed=0;mode='ready';held=-1;face=false;burst=[];hint=[];assisted=false
- key='mr2-'+level+'-'+seed;record=null
+ key=(inCastle()?'mr-dragon-':'mr2-')+level+'-'+seed;record=null
  try{record=Number(localStorage.getItem(key))||null}catch{}
  $('#overlay').classList.remove('win')
  run=[];gi=0;steps=0;previous=pos;moved=-200;ghost=read(key+'-race',[])
- updatePanel();ghostLabel()
+ updatePanel();ghostLabel();castleUI()
  $('#best').textContent=record?format(record):'--:--.--'
  $('#overlay').hidden=true;$('#retry').textContent='再挑戦'
  terrain=surface(canvas.width,canvas.height)
@@ -315,7 +467,7 @@ function init(){
  rect(c,0,0,w,h,'#16172e')
  for(let i=0;i<N;i++){
  let x=X(i)-20,y=Y(i)-20
- rect(c,x,y,S,S,random()<.5?'#21213b':'#22233f')
+ rect(c,x,y,S,S,inCastle()?(random()<.5?'#2f1931':'#28182c'):random()<.5?'#21213b':'#22233f')
  for(let j=0;j<7;j++)rect(c,x+random()*38,y+random()*38,2,2,random()<.5?'#2e2d4b':'#1b1d35')}
  let walls=[]
  for(let p=0;p<N;p++){
@@ -323,7 +475,7 @@ function init(){
  if(grid[p][0])walls.push([x,y,S,0])
  if(grid[p][3])walls.push([x,y,0,S])}
  walls.push([pad,h-pad,w-2*pad,0],[w-pad,pad,0,h-2*pad])
- let palette=wallsByRegion[region]
+ let palette=inCastle()?['#78344a','#ba4b45','#e57a53','#ffbd69']:wallsByRegion[region]
  for(let [dy,k,color] of [[2,7,'#0c0f24'],[1,5,palette[0]],[-2,5,palette[1]],[-3,4,palette[2]]]){
  for(let [x,y,a,b] of walls)rect(c,x-k,y-k+dy,a+k*2,b+k*2,color)}
  for(let [x,y,a,b] of walls){
@@ -349,7 +501,8 @@ function draw(){
  for(let j=0;j<4;j++)rect(ctx,X(a)+(X(b)-X(a))*j/4-2,Y(a)+(Y(b)-Y(a))*j/4-2,4,4,'#dc8454')}
  if(clock<until)for(let p of hint)rect(ctx,X(p)-4,Y(p)-4,8,8,'#fff7b8')
  let bob=Math.round(2*Math.sin(clock/240))
- for(let p of [...gems,N-1]){
+ if(inCastle())castleDraw(bob)
+ for(let p of (inCastle()&&gems.size?[...gems]:[...gems,N-1])){
  let goal=p===N-1
  glow(p,goal?30:22,goal?'#ffbf4399':'#14eaff77')
  pixel(ctx,goal?'star':'gem',X(p),Y(p)+bob,2)
@@ -371,35 +524,47 @@ function particles(p,color,n){
  for(let i=0;i<n;i++)burst.push({x:X(p),y:Y(p),dx:(Math.random()-.5)*100,dy:-Math.random()*100,start:clock,color})
 }
 function overlay(title,body,label){
- held=-1;$('#overlay').hidden=false;$('h2').textContent=title;$('p').innerHTML=body;$('#go').textContent=label
+ held=-1;$('#overlay').hidden=false;$('#overlay h2').textContent=title;$('#overlay p').innerHTML=body;$('#go').textContent=label
 }
 function move(i){
  if(!['ready','play'].includes(mode)||grid[pos][i])return
  mode='play';previous=pos;moved=clock;pos=next(pos,i);steps++
  if(!assisted)run.push([Math.round(elapsed),pos])
  if(i%2)face=i===3
- if(trail.at(-2)===pos)trail.pop();else trail.push(pos)
+ if(inCastle()){trail.push(pos);if(trail.length>8)trail.shift();if(!monsterTurn())return}
+ else if(trail.at(-2)===pos)trail.pop();else trail.push(pos)
  if(gems.delete(pos)){particles(pos,'#7fffff',24);beep(880,.22)}
  else beep(155+pos%4*15,.05)
- if(pos===N-1){
+ if(pos===N-1&&(!inCastle()||!gems.size)){
  mode='clear';beep(620,.45);particles(pos,'#ffde78',70)
  $('#overlay').classList.add('win')
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ for(let i=0;i<44;i++){
+ let chip=document.createElement('i')
+ chip.style.cssText='position:absolute;pointer-events:none;z-index:1;width:5px;height:8px;left:50%;top:48%;background:'+['#ffe177','#ff756b','#6efff4','#d996ff'][i%4]
+ $('#overlay').append(chip)
+ let a=(Math.random()-.5)*canvas.clientWidth*.9,b=Math.random()*canvas.clientHeight*.44
+ let anim=chip.animate([{transform:'translate(0,0)'},{transform:'translate('+a*.8+'px,-'+b+'px) rotate(280deg)',offset:.42},{transform:'translate('+a+'px,'+canvas.clientHeight*.38+'px) rotate(580deg)',opacity:0}],{duration:950+Math.random()*500,easing:'ease-out'})
+ anim.onfinish=()=>chip.remove()
+ }}
+
  let win=!assisted&&(!record||elapsed<record)
  if(journey==='story')save('mr-score-'+level,Math.max(read('mr-score-'+level,-1),3-gems.size))
  if(win){record=elapsed;save(key+'-race',run);try{localStorage.setItem(key,record)}catch{}$('#best').textContent=format(record)}
+ if(inCastle()){castleWin();return}
  overlay(gems.size?'LEVEL CLEAR!':'PERFECT!',format(elapsed)+'　'+steps+'歩　◆ '+(3-gems.size)+'/3<br>'+(assisted?'ヒント使用・記録対象外':win?'自己ベスト更新！':'ベスト '+format(record)),journey==='daily'?'冒険に戻る':level===12&&journey==='story'?'ステージ選択':'次のレベル →')
  }}
 function pause(){
- if(mode==='clear'||mode==='confirm'||mode==='map')return
+ if(mode==='lost'||mode==='clear'||mode==='confirm'||mode==='map')return
  if(mode==='pause'){mode=trail.length>1||elapsed?'play':'ready';$('#overlay').hidden=true}
- else{mode='pause';overlay('PAUSED','右下の星を目指そう！<br>宝石を3つ集めてクリアで PERFECT','再開')}}
+ else{mode='pause';overlay('PAUSED',inCastle()?'宝石3個で門を開こう！<br>氷結は16歩または宝石で再充填':'右下の星を目指そう！<br>宝石を3つ集めてクリアで PERFECT','再開')}}
 $('#pause').onclick=pause
-$('#go').onclick=()=>{if(mode==='confirm'){closeConfirm();showHint()}else if(mode==='pause')pause();else if(mode==='clear'){if(journey==='daily')startStage(stage)
+$('#go').onclick=()=>{if(mode==='lost'){init();return}if(mode==='confirm'){closeConfirm();showHint()}else if(mode==='pause')pause();else if(mode==='clear'){if(inCastle()){if(level===3)chooseCastle();else enterCastle(level+1)}else if(journey==='daily')startStage(stage)
  else if(journey==='story'&&level===12)openMap()
  else if(journey==='free'){level++;$('#reset').click()}
  else startStage(level+1)}}
-$('#retry').onclick=()=>mode==='confirm'?closeConfirm():init()
-$('#reset').onclick=()=>{journey='free';seed=Math.floor(Math.random()*1e9);init()}
+$('#retry').onclick=()=>mode==='lost'?chooseCastle():mode==='confirm'?closeConfirm():init()
+$('#reset').onclick=()=>{if(inCastle()){init();return}journey='free';seed=Math.floor(Math.random()*1e9);init()}
 $('#hint').title='H ・ 星への道を表示（記録対象外）'
 function closeConfirm(){
  mode=elapsed?'play':'ready';$('#overlay').hidden=true;$('#retry').textContent='再挑戦'
@@ -407,6 +572,7 @@ function closeConfirm(){
 function showHint(){assisted=true;hint=path(pos,N-1).slice(0,8);until=clock+3000;beep(450)}
 $('#hint').onclick=()=>{
  if(!['play','ready'].includes(mode))return
+ if(inCastle())return
  if(assisted)return showHint()
  mode='confirm';overlay('HINT','星への道を3秒間表示します。<br>今回はベストタイムの記録対象外になります。','ヒントを見る')
  $('#retry').textContent='戻る'
@@ -423,6 +589,7 @@ addEventListener('keydown',e=>{
  let k=e.key.toLowerCase(),i=keys[k]
  if(i!==undefined){e.preventDefault();if(!e.repeat)press(i);return}
  if(e.repeat)return
+ if(inCastle()&&k===' '){e.preventDefault();freeze();return}
  if(k==='enter'&&!$('#overlay').hidden){e.preventDefault();$('#go').click();return}
  let action={p:'pause',r:'reset',h:'hint',m:'sound',f:'full',escape:'pause'}[k]
  if(action)$('#'+action).click()})
@@ -447,6 +614,6 @@ function tick(dt){
 let lastTime=performance.now()
 function frame(t){tick(Math.max(0,t-lastTime));lastTime=t;draw();requestAnimationFrame(frame)}
 window.advanceTime=ms=>{while(ms>0){tick(Math.min(ms,16));ms-=16}lastTime=performance.now();draw()}
-window.render_game_to_text=()=>JSON.stringify({mode,journey,stage,region,steps,ghost:ghost.length,ghostOn,level,seed,cols,rows,pos,goal:N-1,gems:[...gems],elapsed,record,muted,assisted,coordinates:'index from top left, x right, y down, index=y*cols+x, walls bits up right down left = 1 2 4 8',walls:grid.map(cell=>cell.reduce((m,w,i)=>m+(w<<i),0))})
+window.render_game_to_text=()=>JSON.stringify({castle:inCastle()?{dragon,life,ice,cooldown,immune,locked:gems.size>0}:null,silver,mode,journey,stage,region,steps,ghost:ghost.length,ghostOn,level,seed,cols,rows,pos,goal:N-1,gems:[...gems],elapsed,record,muted,assisted,coordinates:'index from top left, x right, y down, index=y*cols+x, walls bits up right down left = 1 2 4 8',walls:grid.map(cell=>cell.reduce((m,w,i)=>m+(w<<i),0))})
 startStage(stage);requestAnimationFrame(frame)
 </script></html>
