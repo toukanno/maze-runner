@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>キツネの迷路旅｜引き継ぎ</title>
+<style>body{max-width:540px;margin:8vh auto;padding:18px;background:#17162f;color:#fff4d6;font:16px/1.8 system-ui}a{color:#7ff}textarea,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;font-size:17px;background:#312c50;color:white;padding:14px;margin:16px 0}button{background:#ffbd65;color:#1a1733;font-weight:bold}</style>
+<h1>キツネの迷路旅</h1><p>クリアしたブラウザでこのページを開いてください。コードをアプリの「設定」に貼り付けると、各面の宝石と星の獲得状況を統合できます。タイムとリプレイは含まれません。</p>
+<strong id="summary"></strong><textarea readonly rows="3" id="code"></textarea><button id="copy">コードをコピー</button><a href="support.html">サポート</a>
+<script>
+let n=0,s='FOX1-'
+try{
+for(let [k,len,base] of [['mr-score-',12,-1],['mr-medal-',3,0],['snow-rank-',9,0],['mirror-rank-',12,0],['rail-stars-',12,0]])for(let i=1;i<=len;i++){
+let x=Number(localStorage.getItem(k+i)??base)-base
+if(x>0)n++
+s+=x
+}
+document.getElementById('summary').textContent=n?n+' / 48面クリア':'記録がありません。使用したブラウザをご確認ください。'
+document.getElementById('code').value=s
+document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(s);this.textContent='コピーしました'}catch{document.getElementById('code').select()}}
+}catch{document.getElementById('summary').textContent='記録を読み込めません。ブラウザの保存設定をご確認ください。'}
+</script></html>
