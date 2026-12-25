@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maze Runner | 夕暮れの森</title>
+<title>Maze Runner | キツネの冒険</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#191630;color:#fff5d8;font:bold 14px monospace;display:grid;place-items:center;min-height:100svh;user-select:none}
 #sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
@@ -33,10 +33,68 @@ h1{width:95%;margin-bottom:6%}.stat{gap:4px}article{font-size:12px}}
 .win h2{animation:shine 1s infinite alternate}
 @keyframes shine{to{text-shadow:0 0 18px #ff9728}}
 @media(prefers-reduced-motion:reduce){.win *{animation:none!important}}
+body{font-family:"SFMono-Regular",Consolas,"Courier New",monospace}
+main{width:min(95vw,134svh,1180px);display:grid;grid-template-columns:26% 72%;gap:2%;align-items:center;padding:16px 0}
+aside{display:grid;gap:16px;min-width:0}
+h1{width:100%;margin:0}
+#logo{width:100%}
+#card{overflow:hidden;background:#211b36;border-radius:6px;box-shadow:0 0 0 4px #140f24,0 7px 0 3px #130f25}
+#vista{width:100%;display:block}
+#caption{padding:16px;font-size:15px;line-height:1.55}
+#caption small{font-size:11px;color:#ffc26d;letter-spacing:.2em}
+#caption div{font-size:12px;color:#d3c6e3;margin-top:6px}
+#routes{display:grid;gap:12px}
+#routes button{height:48px;justify-content:flex-start;padding:0 16px;font-size:14px}
+#routes button:after{content:"›";margin-left:auto;font-size:20px}
+#routes img{width:19px}
+#map,#daily.active,.chosen{background:#ffbf65;color:#271635;box-shadow:0 0 0 3px #1a1027,0 5px 0 3px #813e36,inset 0 3px #ffe5a1}
+#map:hover,#daily.active:hover{background:#ffda87}
+#tip{font-size:12px}
+nav{gap:10px;margin-top:18px}
+nav button{padding:9px 12px}
+header{height:clamp(54px,8svh,74px)}
+.stat{font-size:clamp(14px,1.9vw,23px)}
+#game{min-width:0}
+#ghost{color:#91fff9;padding:7px 10px;font-size:12px}
+#ghost.off{color:#a997b8}
+#reset{font-size:18px}
+#menu{width:min(92vw,480px);padding:22px;background:#211b36;color:#fff0ca;border:3px solid #977295;border-radius:8px;box-shadow:0 0 0 5px #100d21;text-align:center}
+#menu::backdrop{background:#100921bd;backdrop-filter:blur(4px)}
+#menu h2{font-size:21px}#menu p{font-size:12px;color:#c4bad7}
+.region{display:grid;grid-template-columns:1.6fr repeat(3,1fr);align-items:center;gap:10px;margin:15px 0;text-align:left;font-size:13px}
+.region button{flex-direction:column;gap:4px;font-size:18px;padding:8px 0}
+.region small{letter-spacing:1px;color:#47e7f0;font-size:10px;margin:0}
+.region .chosen small{color:#1a4356}
+#close{margin:auto}
+#sparks{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+#sparks i{position:absolute;width:3px;height:3px;background:#ffdf85;box-shadow:0 0 7px 2px #ffaa46;animation:float 7s ease-in-out infinite alternate}
+@keyframes float{0%{opacity:.1}55%{opacity:1}100%{transform:translate(28px,-85px);opacity:.25}}
+@media(max-width:1050px),(max-height:700px){#tip{display:none}nav{justify-content:center}#caption{padding:10px}#routes button{height:40px}}
+@media(max-width:800px),(pointer:coarse) and (orientation:portrait){
+main{width:min(94vw,calc(103svh - 180px));display:block}
+aside{gap:14px}h1{width:81%;margin:auto}#card{display:none}
+#routes{grid-template-columns:1fr 1fr;margin:0 0 16px;gap:10px}
+#routes button{padding:0 10px;font-size:12px;min-height:36px;height:38px}
+#routes img{width:15px}
+#tip{display:none}nav{gap:8px}nav button{padding:8px;font-size:12px}
+.stat{gap:4px}#ghost{padding:5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+main{width:min(94vw,145svh);display:grid;grid-template-columns:28% 69%;gap:3%}
+#routes{display:grid;grid-template-columns:1fr;margin:0}#routes button{font-size:11px;padding:4px;min-height:30px;height:32px}
+#card{display:none}header{height:40px}nav{gap:7px;margin-top:12px}
+nav button{font-size:11px;padding:5px;min-height:30px}h1{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#sparks{display:none}}
 </style>
 <img id="sky" alt="">
-<main>
+<div id="sparks"></div>
+<dialog id="menu"><h2>ステージ選択</h2><p>ステージを選ぶと最初からスタート</p><div id="list"></div><button id="close">戻る</button></dialog>
+<main><aside>
 <h1><img id="logo" alt="MAZE RUNNER"></h1>
+<div id="card"><img id="vista" alt=""><div id="caption"><small id="area"></small><strong id="place"></strong><div id="mission"></div></div></div>
+<div id="routes"><button id="map"><img data-icon="fox" alt=""><span></span></button><button id="daily"><img data-icon="star" alt=""><span></span></button></div>
+</aside><div id="game">
 <section>
 <header>
 <div class="stat"><img data-icon="flag" alt=""><div><small>LEVEL</small><span id="level"></span></div></div>
@@ -47,31 +105,109 @@ h1{width:95%;margin-bottom:6%}.stat{gap:4px}article{font-size:12px}}
 <canvas aria-label="左上のキツネを右下の星へ。矢印キー、WASD、スワイプで移動"></canvas>
 <div id="overlay" hidden><article><h2></h2><p></p><button id="go"></button><button id="retry">再挑戦</button></article></div>
 </section>
-<nav><span id="tip"><kbd>↑↓←→</kbd> / <kbd>WASD</kbd> 移動　<kbd>R</kbd> 再生成</span>
-<button id="hint" title="H"><img data-icon="bulb" alt="">ヒント</button>
-<button id="reset" title="R">↻ 新しい迷路</button>
+<nav><span id="tip"><kbd>↑↓←→</kbd> / <kbd>WASD</kbd> 移動</span>
+<button id="ghost" title="自己ベストの走りを再生" hidden></button><button id="hint" title="H"><img data-icon="bulb" alt="">ヒント</button>
+<button id="reset" title="新しい迷路 (R)" aria-label="新しい迷路">↻</button>
 <button id="pause" aria-label="一時停止" title="P">Ⅱ</button>
 <button id="sound" aria-label="効果音" title="M"><img data-icon="sound" alt=""></button>
 <button id="full" aria-label="全画面" title="F">⛶</button></nav>
 <div id="pad"><button>↑</button><button>←</button><button>↓</button><button>→</button></div>
-</main>
+</div></main>
 <script>
 'use strict'
 const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d')
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 function rng(s){return ()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)}
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+const regions=['夕暮れの森','氷晶の谷','桜の峠','月影の峰']
+const themes=[
+ ['#34255f','#855396','#e67992','#ffab73','#ffcd80','#57366a'],
+ ['#111843','#24568f','#38adb9','#67ecd9','#c2ffff','#345e98'],
+ ['#583072','#bf5993','#f590ab','#ffc8b1','#ffeac1','#b55096'],
+ ['#100f32','#29205b','#47388d','#7954ac','#c48aca','#271948']]
+const wallsByRegion=[['#235162','#419489','#67b89a','#98d597'],['#2c507f','#4684b6','#80c8e8','#dbffff'],['#793f69','#bf6480','#ed9ba3','#ffdec4'],['#43377f','#7160be','#a592ed','#e0cafa']]
+function read(k,otherwise){try{return JSON.parse(localStorage.getItem(k))??otherwise}catch{return otherwise}}
+function save(k,value){try{localStorage.setItem(k,JSON.stringify(value))}catch{}}
+function today(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+const two=n=>String(n).padStart(2,'0')
+let journey='story',region=0,stage=read('mr-stage',1),date,run,ghost,gi,previous,moved,ghostOn=read('mr-ghost',true),steps,preMenu
+const storySeed=n=>n===1?732:732+n*913
+function startStage(n){
+ journey='story';stage=level=n;seed=storySeed(n);save('mr-stage',n);init()
+}
+function daily(){
+ journey='daily';date=today();level=4+date%6;seed=date;init()
+}
+function openMap(){
+ preMenu=mode;mode='map';held=-1
+ let list=$('#list');list.replaceChildren()
+ for(let i=0;i<4;i++){
+ let row=document.createElement('div')
+ row.className='region';row.textContent=regions[i];row.style.color=wallsByRegion[i][3]
+ for(let j=1;j<=3;j++){
+ let n=i*3+j,b=document.createElement('button'),score=read('mr-score-'+n,-1)
+ if(n===level&&journey==='story')b.className='chosen'
+ b.innerHTML=two(n)+'<small>'+(score<0?'···':'◆'.repeat(score)+'◇'.repeat(3-score))+'</small>'
+ b.onclick=()=>{$('#menu').close();startStage(n)}
+ row.append(b)}
+ list.append(row)}
+ $('#menu').showModal()
+}
+$('#menu').onclose=()=>{if(mode==='map')mode=preMenu}
+$('#close').onclick=()=>$('#menu').close()
+$('#map').onclick=openMap
+$('#daily').onclick=()=>journey==='daily'?startStage(stage):daily()
+$('#ghost').onclick=()=>{ghostOn=!ghostOn;save('mr-ghost',ghostOn);ghostLabel()}
+function ghostLabel(){
+ $('#ghost').hidden=!ghost.length
+ $('#ghost').textContent=ghostOn?'残像 ON':'残像 OFF'
+ $('#ghost').classList.toggle('off',!ghostOn)
+}
+function vista(){
+ const c=surface(140,80),r=rng(122),g=c.createLinearGradient(0,0,0,75)
+ themes[region].forEach((v,i)=>g.addColorStop(i/5,v));rect(c,0,0,140,80,g)
+ for(let i=0;i<48;i++)rect(c,r()*140,r()*33,1,1,'#ffebce')
+ for(let y=-12;y<=12;y++){let a=Math.round(Math.sqrt(144-y*y));rect(c,101-a,29+y,2*a,1,'#fff5be')}
+ for(let j=0;j<3;j++)for(let x=0;x<140;x++){
+ let y=42+j*10+Math.sin(x*.091+j*4)*7+Math.sin(x*.22+j)*3+r()*2
+ rect(c,x,y,1,80,['#684279','#382c60','#231f44'][j])}
+ for(let x of [1,10,18,27,120,132,138]){
+ let h=16+Math.floor(r()*38)
+ for(let k=0;k<h;k++){let a=Math.floor(k*.16+r()*2);rect(c,x-a,69-h+k,2*a+1,2,'#171632')}}
+ for(let x=0;x<140;x+=2){
+ let y=65+Math.round(Math.sin(x*.11)*2)
+ rect(c,x,y,2,18,'#19162f');rect(c,x,y,2,3+r()*4|0,wallsByRegion[region][1]);rect(c,x,y-r()*3,2,4,wallsByRegion[region][3])}
+ pixel(c,'fox',62,48,3);pixel(c,'gem',94,48,1)
+ $('#vista').src=c.canvas.toDataURL()
+}
+function updatePanel(){
+ region=Math.floor((level-1)/3)%4
+ landscape();vista()
+ $('#area').textContent=journey==='daily'?'DAILY · '+date:journey==='story'?'WORLD '+two(region+1):'FREE RUN'
+ $('#place').textContent=regions[region]
+ $('#daily').classList.toggle('active',journey==='daily')
+ $('#daily span').textContent=journey==='daily'?'冒険に戻る':'今日の迷路'
+ $('#map span').textContent=journey==='daily'?'ステージ選択':'ステージ '+two(level)
+ $('#level').textContent=journey==='daily'?'DAY':two(level)
+ $('#mission').textContent=journey==='daily'?'日替わりタイムアタック':'星を目指そう！ 宝石3個で完全クリア'
+}
+for(let i=0;i<52;i++){
+ let a=document.createElement('i')
+ a.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*110+'%;animation-delay:-'+Math.random()*7+'s'
+ $('#sparks').append(a)
+}
+
 function landscape(){
  const w=Math.round(340*innerWidth/innerHeight),c=surface(w,340),r=rng(88)
  let g=c.createLinearGradient(0,0,0,260)
- ;['#34255f','#855396','#e67992','#ffab73','#ffcd80','#57366a'].forEach((v,i)=>g.addColorStop(i/5,v))
+ ;themes[region].forEach((v,i)=>g.addColorStop(i/5,v))
  rect(c,0,0,w,340,g)
  for(let i=0;i<w*.35;i++){
  let x=r()*w,y=r()*105;rect(c,x,y,1,1,'#ffe5ba')
  if(i%12===0){rect(c,x-1,y,3,1,'#fff5d4');rect(c,x,y-1,1,3,'#fff5d4')}}
- for(let y=-32;y<=32;y++){
- let a=Math.round(Math.sqrt(1024-y*y))
- if(y<8||y%5)rect(c,w*.856-a,126+y,a*2,1,'#fff1ab')}
+ for(let y=-21;y<=21;y++){
+ let a=Math.round(Math.sqrt(441-y*y))
+ if(y<8||y%5)rect(c,w*.137-a,52+y,a*2,1,region?'#edffff':'#fff1ab')}
  for(let i=0;i<w/14;i++){
  let x=r()*w,y=45+r()*102
  for(let j=0;j<8;j++)rect(c,x+r()*50,y-2*Math.floor(r()*5),5+Math.floor(r()*35),2,'#ffb49666')}
@@ -79,7 +215,7 @@ function landscape(){
  rect(c,x-1,y-h,3,h,col)
  for(let j=0;j<h*.9;j+=2){let b=Math.floor((j*.17+1)*(.55+r()*.55)+j%(h/5)*.24);rect(c,x-b,y-h+j,b*2+1,3,col)}}
  for(let l=0;l<5;l++){
- let col=['#a45479','#723d70','#472d60','#2b2048','#17162f'][l],a=0
+ let col=[['#a45479','#723d70','#472d60','#2b2048','#17162f'],['#328399','#326387','#243a64','#142950','#11172c'],['#bc637a','#8d4471','#582959','#382041','#251430'],['#614292','#463078','#38295e','#23184c','#121432']][region][l],a=0
  for(let x=0;x<w;x++){
  a=a*.96+r()*3-1.5
  let y=172+31*l+Math.sin(x*.034+l*4)*15+Math.cos(x*.012+l)*22+a
@@ -92,7 +228,7 @@ function landscape(){
 landscape();addEventListener('resize',landscape)
 const glyph={M:[17,27,31,21,17,17,17],A:[14,17,17,31,17,17,17],Z:[31,1,2,4,8,16,31],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],U:[17,17,17,17,17,17,14],N:[17,25,25,21,19,19,17]}
 function title(){
- let c=surface(198,34)
+ let c=surface(192,34)
  for(let pass=0;pass<3;pass++){
  let x=3
  for(let ch of 'MAZE RUNNER'){
@@ -119,9 +255,12 @@ sound:['....w....','...ww..w.','..www...w','wwwww.w.w','wwwww.w.w','wwwww.w.w','
 function pixel(c,name,x,y,s,flip=false){
  let rows=sprites[name],colors={o:'#ff762d',w:'#fff8dc',b:name==='gem'?'#0589b9':'#29142a',y:'#ffcf38',t:'#91fff9',c:'#14e4ee'}
  rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(colors[v])rect(c,x+((flip?row.length-1-i:i)-row.length/2)*s,y+(j-rows.length/2)*s,s,s,colors[v])}))}
-for(let img of document.querySelectorAll('[data-icon]')){let c=surface(9,9);pixel(c,img.dataset.icon,4.5,4.5,1);img.src=c.canvas.toDataURL()}
+for(let img of document.querySelectorAll('[data-icon]')){let size=sprites[img.dataset.icon][0].length,c=surface(size,size);pixel(c,img.dataset.icon,size/2,size/2,1);img.src=c.canvas.toDataURL()}
+const shade=surface(24,24)
+pixel(shade,'fox',12,12,2)
+shade.globalCompositeOperation='source-atop';rect(shade,0,0,24,24,'#44dbffaf')
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]],pad=9,S=40
-let level=1,seed=732,cols,rows,N,grid,terrain,pos,trail,gems,mode,elapsed,clock=0,held=-1,repeat=0,face=false,burst=[],hint=[],until=0,record,key,muted=false,audio,assisted
+let level=1,seed=732,cols,rows,N,grid,terrain,pos,trail,gems,mode,elapsed,clock=0,held=-1,repeat=0,face=false,burst=[],hint=[],until=0,record,key,muted=read('mr-muted',false),audio,assisted
 function beep(f,d=.08){
  if(muted||!window.AudioContext)return
  audio??=new AudioContext()
@@ -167,7 +306,8 @@ function init(){
  key='mr2-'+level+'-'+seed;record=null
  try{record=Number(localStorage.getItem(key))||null}catch{}
  $('#overlay').classList.remove('win')
- $('#level').textContent=String(level).padStart(2,'0')
+ run=[];gi=0;steps=0;previous=pos;moved=-200;ghost=read(key+'-race',[])
+ updatePanel();ghostLabel()
  $('#best').textContent=record?format(record):'--:--.--'
  $('#overlay').hidden=true;$('#retry').textContent='再挑戦'
  terrain=surface(canvas.width,canvas.height)
@@ -183,14 +323,15 @@ function init(){
  if(grid[p][0])walls.push([x,y,S,0])
  if(grid[p][3])walls.push([x,y,0,S])}
  walls.push([pad,h-pad,w-2*pad,0],[w-pad,pad,0,h-2*pad])
- for(let [dy,k,color] of [[2,7,'#0c0f24'],[1,5,'#235162'],[-2,5,'#419489'],[-3,4,'#67b89a']]){
+ let palette=wallsByRegion[region]
+ for(let [dy,k,color] of [[2,7,'#0c0f24'],[1,5,palette[0]],[-2,5,palette[1]],[-3,4,palette[2]]]){
  for(let [x,y,a,b] of walls)rect(c,x-k,y-k+dy,a+k*2,b+k*2,color)}
  for(let [x,y,a,b] of walls){
  for(let i=0;i<a+b;i+=5){
  let u=x+(a?i:0),v=y+(b?i:0)
- if(random()<.45)rect(c,u-4,v-7,a?5:2,a?2:5,'#98d597')
- if(random()<.3)rect(c,u-2,v-4,3,2,'#4ca384')
- if(a&&random()<.095){rect(c,u,v-10,2,4,'#97d47a');rect(c,u+2,v-9,2,2,'#6ab66b')}
+ if(random()<.45)rect(c,u-4,v-7,a?5:2,a?2:5,palette[3])
+ if(random()<.3)rect(c,u-2,v-4,3,2,palette[1])
+ if(a&&random()<.095){rect(c,u,v-10,2,4,palette[3]);rect(c,u+2,v-9,2,2,palette[2])}
  if(a&&random()<.05)rect(c,u,v-9,3,3,'#ff9687')
  }}
  draw()
@@ -216,7 +357,14 @@ function draw(){
  let t=clock/620+j*2.1+p
  rect(ctx,X(p)+13*Math.cos(t),Y(p)+12*Math.sin(t),2,2,goal?'#fff3ad':'#a8ffff')}}
  glow(pos,23,'#ff864477')
- pixel(ctx,'fox',X(pos),Y(pos)+(bob>0?0:1),2,face)
+ while(gi<ghost.length&&ghost[gi][0]<=elapsed)gi++
+ if(ghostOn&&gi&&ghost[gi-1][1]!==pos&&mode==='play'){
+ let p=ghost[gi-1][1]
+ ctx.save();ctx.globalAlpha=.52;ctx.drawImage(shade.canvas,X(p)-12,Y(p)-12);ctx.restore()}
+ let f=Math.min(1,(clock-moved)/75),hop=Math.sin(Math.PI*f)*3
+ let x=X(previous)+(X(pos)-X(previous))*f,y=Y(previous)+(Y(pos)-Y(previous))*f
+ rect(ctx,x-9,y+9,18,4,'#0c10268f')
+ pixel(ctx,'fox',x,y-hop+(bob>0?0:1),2,face)
  for(let b of burst){let t=(clock-b.start)/600;rect(ctx,b.x+b.dx*t,b.y+b.dy*t+65*t*t,4,4,b.color)}
 }
 function particles(p,color,n){
@@ -227,7 +375,8 @@ function overlay(title,body,label){
 }
 function move(i){
  if(!['ready','play'].includes(mode)||grid[pos][i])return
- mode='play';pos=next(pos,i)
+ mode='play';previous=pos;moved=clock;pos=next(pos,i);steps++
+ if(!assisted)run.push([Math.round(elapsed),pos])
  if(i%2)face=i===3
  if(trail.at(-2)===pos)trail.pop();else trail.push(pos)
  if(gems.delete(pos)){particles(pos,'#7fffff',24);beep(880,.22)}
@@ -236,17 +385,21 @@ function move(i){
  mode='clear';beep(620,.45);particles(pos,'#ffde78',70)
  $('#overlay').classList.add('win')
  let win=!assisted&&(!record||elapsed<record)
- if(win){record=elapsed;try{localStorage.setItem(key,record)}catch{}$('#best').textContent=format(record)}
- overlay(gems.size?'LEVEL CLEAR!':'PERFECT!',format(elapsed)+'　◆ '+(3-gems.size)+'/3<br>'+(assisted?'ヒント使用・記録対象外':win?'自己ベスト更新！':'ベスト '+format(record)),'次のレベル →')
+ if(journey==='story')save('mr-score-'+level,Math.max(read('mr-score-'+level,-1),3-gems.size))
+ if(win){record=elapsed;save(key+'-race',run);try{localStorage.setItem(key,record)}catch{}$('#best').textContent=format(record)}
+ overlay(gems.size?'LEVEL CLEAR!':'PERFECT!',format(elapsed)+'　'+steps+'歩　◆ '+(3-gems.size)+'/3<br>'+(assisted?'ヒント使用・記録対象外':win?'自己ベスト更新！':'ベスト '+format(record)),journey==='daily'?'冒険に戻る':level===12&&journey==='story'?'ステージ選択':'次のレベル →')
  }}
 function pause(){
- if(mode==='clear'||mode==='confirm')return
+ if(mode==='clear'||mode==='confirm'||mode==='map')return
  if(mode==='pause'){mode=trail.length>1||elapsed?'play':'ready';$('#overlay').hidden=true}
  else{mode='pause';overlay('PAUSED','右下の星を目指そう！<br>宝石を3つ集めてクリアで PERFECT','再開')}}
 $('#pause').onclick=pause
-$('#go').onclick=()=>{if(mode==='confirm'){closeConfirm();showHint()}else if(mode==='pause')pause();else if(mode==='clear'){level++;seed=732+level*913;init()}}
+$('#go').onclick=()=>{if(mode==='confirm'){closeConfirm();showHint()}else if(mode==='pause')pause();else if(mode==='clear'){if(journey==='daily')startStage(stage)
+ else if(journey==='story'&&level===12)openMap()
+ else if(journey==='free'){level++;$('#reset').click()}
+ else startStage(level+1)}}
 $('#retry').onclick=()=>mode==='confirm'?closeConfirm():init()
-$('#reset').onclick=()=>{seed=Math.floor(Math.random()*1e9);init()}
+$('#reset').onclick=()=>{journey='free';seed=Math.floor(Math.random()*1e9);init()}
 $('#hint').title='H ・ 星への道を表示（記録対象外）'
 function closeConfirm(){
  mode=elapsed?'play':'ready';$('#overlay').hidden=true;$('#retry').textContent='再挑戦'
@@ -258,12 +411,14 @@ $('#hint').onclick=()=>{
  mode='confirm';overlay('HINT','星への道を3秒間表示します。<br>今回はベストタイムの記録対象外になります。','ヒントを見る')
  $('#retry').textContent='戻る'
 }
-$('#sound').onclick=()=>{muted=!muted;$('#sound img').style.opacity=muted?.3:1;beep(440)}
+$('#sound img').style.opacity=muted?.3:1
+$('#sound').onclick=()=>{muted=!muted;save('mr-muted',muted);$('#sound img').style.opacity=muted?.3:1;beep(440)}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.fullscreenEnabled)$('#full').hidden=true
-function press(i){held=i;repeat=clock+210;move(i)}
+function press(i){if(!["ready","play"].includes(mode))return;held=i;repeat=clock+210;move(i)}
 const keys={arrowup:0,w:0,arrowright:1,d:1,arrowdown:2,s:2,arrowleft:3,a:3}
 addEventListener('keydown',e=>{
+ if(mode==="map")return
  if(e.metaKey||e.ctrlKey||e.altKey)return
  let k=e.key.toLowerCase(),i=keys[k]
  if(i!==undefined){e.preventDefault();if(!e.repeat)press(i);return}
@@ -292,6 +447,6 @@ function tick(dt){
 let lastTime=performance.now()
 function frame(t){tick(Math.max(0,t-lastTime));lastTime=t;draw();requestAnimationFrame(frame)}
 window.advanceTime=ms=>{while(ms>0){tick(Math.min(ms,16));ms-=16}lastTime=performance.now();draw()}
-window.render_game_to_text=()=>JSON.stringify({mode,level,seed,cols,rows,pos,goal:N-1,gems:[...gems],elapsed,record,muted,assisted,coordinates:'index from top left, x right, y down, index=y*cols+x, walls bits up right down left = 1 2 4 8',walls:grid.map(cell=>cell.reduce((m,w,i)=>m+(w<<i),0))})
-init();requestAnimationFrame(frame)
+window.render_game_to_text=()=>JSON.stringify({mode,journey,stage,region,steps,ghost:ghost.length,ghostOn,level,seed,cols,rows,pos,goal:N-1,gems:[...gems],elapsed,record,muted,assisted,coordinates:'index from top left, x right, y down, index=y*cols+x, walls bits up right down left = 1 2 4 8',walls:grid.map(cell=>cell.reduce((m,w,i)=>m+(w<<i),0))})
+startStage(stage);requestAnimationFrame(frame)
 </script></html>
