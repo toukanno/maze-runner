@@ -1,4 +1,4 @@
-# Maze Runner
+# キツネの迷路旅
 
 [ブラウザで遊ぶ](https://toukanno.github.io/maze-runner/)
 
