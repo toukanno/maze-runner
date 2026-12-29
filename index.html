@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maze Runner | キツネの冒険</title>
+<title>キツネの迷路旅</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#191630;color:#fff5d8;font:bold 14px monospace;display:grid;place-items:center;min-height:100svh;user-select:none}
 #sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
@@ -240,7 +240,7 @@ aside{gap:10px}h1{width:68%}
 <dialog id="terminal"><h2>ネオン特急</h2><p>宝石を3個集めて右下の星へ。<br>赤枠は次に列車が来るマス。<br>移動か「待つ」で1手進みます。</p><div id="stations"></div><form method="dialog"><button>戻る</button></form></dialog>
 <dialog id="passport"><h2>冒険手帳</h2><p id="overall"></p><div id="ledger"></div><p>緑はクリア、金は完全クリア。番号を選んで挑戦！</p><form method="dialog"><button>戻る</button></form></dialog>
 <main><aside>
-<h1><img id="logo" alt="MAZE RUNNER"></h1>
+<h1><img id="logo" alt="FOX MAZE TRIP"></h1>
 <div id="card"><img id="vista" alt=""><div id="caption"><small id="area"></small><strong id="place"></strong><div id="mission"></div></div><div id="progress"><img data-icon="cup" alt="クリア数"><div id="rail"><div id="fill"></div></div><span></span></div></div>
 <div id="routes"><button id="map"><img data-icon="fox" alt=""><span></span></button><button id="daily"><img data-icon="star" alt=""><span></span></button><button id="castle"><img data-icon="wyrm" alt=""><span>竜の城</span><em>BOSS RUSH</em></button><button id="snow"><img data-icon="gem" alt="">星の氷原<em>PUZZLE</em></button><button id="pair"><img data-icon="moon" alt="">鏡の双子<em>MIRROR</em></button><button id="express"><img data-icon="rail" alt="">ネオン特急</button><button id="book"><img data-icon="cup" alt="">冒険手帳</button><button id="dress"><img alt=""><span></span></button></div>
 </aside><div id="game">
@@ -1038,12 +1038,12 @@ function landscape(){
  $('#sky').src=c.canvas.toDataURL()
 }
 landscape();addEventListener('resize',landscape)
-const glyph={M:[17,27,31,21,17,17,17],A:[14,17,17,31,17,17,17],Z:[31,1,2,4,8,16,31],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],U:[17,17,17,17,17,17,14],N:[17,25,25,21,19,19,17]}
+const glyph={F:[31,16,16,30,16,16,16],O:[14,17,17,17,17,17,14],X:[17,17,10,4,10,17,17],M:[17,27,31,21,17,17,17],A:[14,17,17,31,17,17,17],Z:[31,1,2,4,8,16,31],E:[31,16,16,30,16,16,31],T:[31,4,4,4,4,4,4],R:[30,17,17,30,20,18,17],I:[31,4,4,4,4,4,31],P:[30,17,17,30,16,16,16]}
 function title(){
- let c=surface(192,34)
+ let c=surface(219,34)
  for(let pass=0;pass<3;pass++){
  let x=3
- for(let ch of 'MAZE RUNNER'){
+ for(let ch of 'FOX MAZE TRIP'){
  if(ch===' '){x+=9;continue}
  glyph[ch].forEach((row,y)=>{for(let j=0;j<5;j++)if(row&(16>>j)){
  let a=x+j*3,b=3+y*3
