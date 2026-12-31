@@ -1102,7 +1102,7 @@ const boardId=()=>[journey,level,seed].join('.')
 const resultValue=()=>puzzleMode()?steps:Math.max(1,Math.floor(elapsed/10))
 const targetText=amount=>puzzleMode()?amount+'手':format(amount*10)
 function challengeUrl(){
- return 'https://toukanno.github.io/maze-runner/#race='+boardId()+'.'+resultValue()
+ return 'https://maze.toukanno.com/#race='+boardId()+'.'+resultValue()
 }
 function loadChallenge(){
  let match=/^#race=(story|free|daily|castle|frost|twins|rail)\.(\d{1,5})\.(\d{1,10})\.(\d{1,9})$/.exec(location.hash)

@@ -1,6 +1,6 @@
 # キツネの迷路旅
 
-[ブラウザで遊ぶ](https://toukanno.github.io/maze-runner/)
+[ブラウザで遊ぶ](https://maze.toukanno.com/)
 
 森や谷を走るキツネを右下の星へ導こう。宝石を3つ集めてゴールすると PERFECT！
 
