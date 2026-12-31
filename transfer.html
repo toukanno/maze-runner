@@ -1,8 +1,10 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>キツネの迷路旅｜引き継ぎ</title>
-<style>body{max-width:540px;margin:8vh auto;padding:18px;background:#17162f;color:#fff4d6;font:16px/1.8 system-ui}a{color:#7ff}textarea,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;font-size:17px;background:#312c50;color:white;padding:14px;margin:16px 0}button{background:#ffbd65;color:#1a1733;font-weight:bold}</style>
+<style>body{max-width:540px;margin:8vh auto;padding:18px;background:#17162f;color:#fff4d6;font:16px/1.8 system-ui}a{color:#7ff}textarea,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;font-size:17px;background:#312c50;color:white;padding:14px;margin:16px 0}button{background:#ffbd65;color:#1a1733;font-weight:bold}button.sub{background:#312c50;color:#fff4d6}[hidden]{display:none}</style>
 <h1>キツネの迷路旅</h1><p>クリアしたブラウザでこのページを開いてください。コードをアプリの「設定」に貼り付けると、各面の宝石と星の獲得状況を統合できます。タイムとリプレイは含まれません。</p>
-<strong id="summary"></strong><textarea readonly rows="3" id="code"></textarea><button id="copy">コードをコピー</button><a href="support.html">サポート</a>
+<strong id="summary"></strong><textarea readonly rows="3" id="code"></textarea><button id="copy">コードをコピー</button><button id="bring" class="sub" hidden>前のアドレスの記録も入れる</button><p id="note" role="status"></p><a href="support.html">サポート</a>
+<script src="bring.js"></script>
 <script>
+function show(){
 let n=0,s='FOX1-'
 try{
 for(let [k,len,base] of [['mr-score-',12,-1],['mr-medal-',3,0],['snow-rank-',9,0],['mirror-rank-',12,0],['rail-stars-',12,0]])for(let i=1;i<=len;i++){
@@ -14,4 +16,11 @@ document.getElementById('summary').textContent=n?n+' / 48面クリア':'記録�
 document.getElementById('code').value=s
 document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(s);this.textContent='コピーしました'}catch{document.getElementById('code').select()}}
 }catch{document.getElementById('summary').textContent='記録を読み込めません。ブラウザの保存設定をご確認ください。'}
+}
+show()
+if(window.bringRecords&&location.origin==='https://maze.toukanno.com'){
+const button=document.getElementById('bring'),note=document.getElementById('note')
+button.hidden=false
+button.onclick=()=>{note.textContent='前のアドレスのページから受け取っています…';bringRecords.bring().then(r=>{note.textContent=bringRecords.message(r);show()},e=>{note.textContent=e.message})}
+}
 </script></html>

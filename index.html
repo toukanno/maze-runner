@@ -197,6 +197,9 @@ aside{gap:10px}h1{width:68%}
 #routes #castle img,#routes #dress img,#routes img{width:19px}
 #routes #express{background:linear-gradient(115deg,#0b454d,#126666);box-shadow:0 0 0 3px #130f25,0 5px 0 3px #130f25,inset 0 0 0 2px #4ae1bf;color:#bcfff5}
 #routes button:hover{filter:brightness(1.2)}
+#moved{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;width:max-content;max-width:94vw;padding:9px 11px;border-radius:9px;background:#241a42;box-shadow:0 0 0 2px #72eeda,0 6px 18px #0009;font-size:13px;line-height:1.5}
+#moved button{flex:none;font-size:13px;padding:7px 11px;min-height:36px}#moved .yes{background:#ffac56;color:#211732}
+#carry{max-width:min(94vw,440px);padding:22px;border:3px solid #72eeda;border-radius:10px;background:#241a42;color:#fff2e1;text-align:center}#carry::backdrop{background:#0b0a23dd}
 #terminal,#passport{background:linear-gradient(150deg,#162956,#241a42 70%);color:#fff2e1;width:min(94vw,520px);padding:19px;border:3px solid #72eeda;border-radius:10px;text-align:center}
 #terminal::backdrop,#passport::backdrop{background:#0b0a23dd;backdrop-filter:blur(4px)}
 #terminal h2,#passport h2{font-size:22px;color:#81ffde}
@@ -238,7 +241,9 @@ aside{gap:10px}h1{width:68%}
 <dialog id="looks"><h2>キツネの着せ替え</h2><p id="totals"></p><div id="closet"></div><form method="dialog"><button>戻る</button></form></dialog>
 <dialog id="twins"><h2>鏡の双子</h2><p>左右は鏡写し、上下は同じ方向。<br>壁にぶつかった方だけ止まります。<br>2匹を同時に星に乗せよう！</p><div id="pairs"></div><form method="dialog"><button>戻る</button></form></dialog>
 <dialog id="terminal"><h2>ネオン特急</h2><p>宝石を3個集めて右下の星へ。<br>赤枠は次に列車が来るマス。<br>移動か「待つ」で1手進みます。</p><div id="stations"></div><form method="dialog"><button>戻る</button></form></dialog>
-<dialog id="passport"><h2>冒険手帳</h2><p id="overall"></p><div id="ledger"></div><p>緑はクリア、金は完全クリア。番号を選んで挑戦！</p><form method="dialog"><button>戻る</button></form></dialog>
+<dialog id="passport"><h2>冒険手帳</h2><p id="overall"></p><div id="ledger"></div><p>緑はクリア、金は完全クリア。番号を選んで挑戦！</p><button type="button" id="bring" hidden>前のアドレスの記録を引き継ぐ</button><form method="dialog"><button>戻る</button></form></dialog>
+<dialog id="carry"><h2>記録の引き継ぎ</h2><p role="status"></p><form method="dialog"><button>閉じる</button></form></dialog>
+<div id="moved" role="region" aria-label="記録の引き継ぎ" hidden><span>前のアドレスで遊んだ記録があれば、引き継げます。</span><button class="yes">引き継ぐ</button><button aria-label="閉じる">✕</button></div>
 <main><aside>
 <h1><img id="logo" alt="FOX MAZE TRIP"></h1>
 <div id="card"><img id="vista" alt=""><div id="caption"><small id="area"></small><strong id="place"></strong><div id="mission"></div></div><div id="progress"><img data-icon="cup" alt="クリア数"><div id="rail"><div id="fill"></div></div><span></span></div></div>
@@ -263,6 +268,7 @@ aside{gap:10px}h1{width:68%}
 <button id="full" aria-label="全画面" title="F">⛶</button></nav>
 <div id="pad"><button>↑</button><button>←</button><button>↓</button><button>→</button></div>
 </div></main>
+<script src="bring.js"></script>
 <script>
 'use strict'
 const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d')
@@ -1373,6 +1379,26 @@ let lastTime=performance.now()
 function frame(t){tick(Math.max(0,t-lastTime));lastTime=t;draw();requestAnimationFrame(frame)}
 window.advanceTime=ms=>{while(ms>0){tick(Math.min(ms,16));ms-=16}lastTime=performance.now();draw()}
 window.render_game_to_text=()=>JSON.stringify({rail:onRail()?{par,tracks,rocks:[...rocks],nextDanger:grid.flatMap((_,p)=>hazard(p,steps+1)?[p]:[]),railTip}:null,challenge,twins:paired()?{luna,goals:[83,85],par,replay:!!watch,best:moveBest?.length,guide}:null,coat,frost:frozen()?{par,moveBest,stones:[...stones],prisms}:null,castle:inCastle()?{dragon,life,ice,cooldown,immune,locked:gems.size>0}:null,silver,mode,journey,stage,region,steps,ghost:ghost.length,ghostOn,level,seed,cols,rows,pos,goal:paired()?83:N-1,gems:[...gems],elapsed,record,muted,assisted,coordinates:'index from top left, x right, y down, index=y*cols+x, walls bits up right down left = 1 2 4 8',walls:grid.map(cell=>cell.reduce((m,w,i)=>m+(w<<i),0))})
+// 記録の引き継ぎ。公開しているアドレスだけで出す（index.html だけで遊ぶときや、アプリの中では出さない）
+if(window.bringRecords&&location.origin==='https://maze.toukanno.com'){
+ const seen=()=>{save('mr-moved',true);$('#moved').hidden=true}
+ const carry=()=>{
+ const wait=bringRecords.bring()
+ // 手帳を閉じる合図は遅れて届くので、先に外して元の状態へ戻しておく
+ $('#passport').onclose=null;$('#passport').close();if(mode==='map')mode=preMenu
+ showPanel('#carry')
+ const text=$('#carry p');let changed=false
+ text.textContent='前のアドレスのページから受け取っています…'
+ wait.then(r=>{changed=r.changed>0;seen();text.textContent=bringRecords.message(r)},e=>{text.textContent=e.message})
+ // 画面に残っている古い自己ベストで上書きしないよう、読み込み直す
+ const back=$('#carry').onclose
+ $('#carry').onclose=()=>changed?location.reload():back()
+ }
+ $('#bring').hidden=false;$('#bring').onclick=carry
+ $('#moved').hidden=read('mr-moved',false)
+ $('#moved .yes').onclick=carry
+ $('#moved button:last-child').onclick=seen
+}
 if(!loadChallenge())startStage(stage)
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#race=')){document.querySelector('dialog[open]')?.close();loadChallenge()}})
 requestAnimationFrame(frame)
